@@ -1,0 +1,18 @@
+{
+  "timestamp_column": "ds",
+  "feature_names": [
+    "y",
+    "temp",
+    "hum",
+    "hour",
+    "day_of_week"
+  ],
+  "fill_values": {
+    "y": 1.8,
+    "temp": 17.6,
+    "hum": 49.6,
+    "hour": 0.0,
+    "day_of_week": 0.0
+  },
+  "ai_scope_excludes": []
+}

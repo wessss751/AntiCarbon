@@ -1,0 +1,127 @@
+﻿import { format, formatDistanceToNowStrict, isValid, parseISO } from 'date-fns';
+
+import type { ApiDate, ApiDateTime, SensorType } from '../types';
+import { SENSOR_UNITS } from './constants';
+
+function toDate(value?: ApiDate | ApiDateTime | Date | null): Date | null {
+  if (!value) {
+    return null;
+  }
+
+  if (value instanceof Date) {
+    return isValid(value) ? value : null;
+  }
+
+  const parsed = parseISO(value);
+  return isValid(parsed) ? parsed : null;
+}
+
+export function getInitials(value?: string | null): string {
+  if (!value) {
+    return '--';
+  }
+
+  const parts = value
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2);
+
+  return parts.map((part) => part[0]?.toUpperCase() ?? '').join('') || '--';
+}
+
+export function formatPPM(value?: number | null): string {
+  if (value === null || value === undefined || Number.isNaN(value)) {
+    return '--';
+  }
+
+  return new Intl.NumberFormat('en-US', {
+    maximumFractionDigits: value >= 1000 ? 0 : 1,
+    minimumFractionDigits: value < 1000 && value % 1 !== 0 ? 1 : 0,
+  }).format(value);
+}
+
+export function formatNumber(value?: number | null, fractionDigits = 1): string {
+  if (value === null || value === undefined || Number.isNaN(value)) {
+    return '--';
+  }
+
+  return new Intl.NumberFormat('en-US', {
+    maximumFractionDigits: fractionDigits,
+    minimumFractionDigits: value % 1 === 0 ? 0 : Math.min(fractionDigits, 1),
+  }).format(value);
+}
+
+export function formatTemp(value?: number | null): string {
+  return formatNumber(value, 1);
+}
+
+export function formatHumidity(value?: number | null): string {
+  return formatNumber(value, 1);
+}
+
+export function formatSensorValue(
+  sensorType: SensorType,
+  value?: number | null,
+  unit?: string | null,
+): string {
+  if (value === null || value === undefined || Number.isNaN(value)) {
+    return '--';
+  }
+
+  const resolvedUnit = unit ?? SENSOR_UNITS[sensorType];
+
+  if (sensorType === 'CO2') {
+    return `${formatPPM(value)} ${resolvedUnit}`.trim();
+  }
+
+  return `${formatTemp(value)} ${resolvedUnit}`.trim();
+}
+
+export function formatTimeAgo(value?: ApiDateTime | Date | null): string {
+  const date = toDate(value);
+  if (!date) {
+    return '--';
+  }
+
+  return `${formatDistanceToNowStrict(date, { addSuffix: false })} ago`;
+}
+
+export function formatDate(
+  value?: ApiDate | ApiDateTime | Date | null,
+  pattern = 'dd MMM yyyy, HH:mm',
+): string {
+  const date = toDate(value);
+  if (!date) {
+    return '--';
+  }
+
+  return format(date, pattern);
+}
+
+export function formatShortDate(value?: ApiDate | ApiDateTime | Date | null): string {
+  return formatDate(value, 'dd MMM yyyy');
+}
+
+export function formatClock(value?: ApiDateTime | Date | null): string {
+  return formatDate(value, 'HH:mm');
+}
+
+export function formatPercent(value?: number | null, fractionDigits = 0): string {
+  if (value === null || value === undefined || Number.isNaN(value)) {
+    return '--';
+  }
+
+  return `${new Intl.NumberFormat('en-US', {
+    maximumFractionDigits: fractionDigits,
+    minimumFractionDigits: fractionDigits,
+  }).format(value)}%`;
+}
+
+export function formatRatioAsPercent(value?: number | null, fractionDigits = 0): string {
+  if (value === null || value === undefined || Number.isNaN(value)) {
+    return '--';
+  }
+
+  return formatPercent(value * 100, fractionDigits);
+}

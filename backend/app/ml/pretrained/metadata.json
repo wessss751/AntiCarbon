@@ -1,0 +1,13 @@
+{
+  "dataset_name": "UCI Air Quality",
+  "training_date_utc": "2026-04-25T18:32:57.404568",
+  "prophet_metrics": {
+    "mae": 0.9337864866936981,
+    "rmse": 1.169589453128238
+  },
+  "isolation_forest": {
+    "contamination": 0.03,
+    "n_estimators": 200,
+    "random_state": 42
+  }
+}
