@@ -1,11 +1,12 @@
 """Device service module."""
 
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.models.device import DeviceStatus, IoTDevice
+from app.ml.preprocessing import utc_now_naive
 from app.models.user import User, UserRole
 from app.schemas.device import DeviceCreate, DeviceStatusRead, DeviceUpdate
 from app.services.access_service import get_accessible_site_ids, get_device_for_user, get_site_for_user
@@ -80,6 +81,6 @@ def get_device_status(db: Session, device_id: int, current_user: User) -> Device
 
     device = get_device_for_user(db, device_id, current_user)
     status_value = device.status
-    if device.last_seen is None or datetime.utcnow() - device.last_seen > timedelta(minutes=2):
+    if device.last_seen is None or utc_now_naive() - device.last_seen > timedelta(minutes=2):
         status_value = DeviceStatus.offline
     return DeviceStatusRead(status=status_value, last_seen=device.last_seen)

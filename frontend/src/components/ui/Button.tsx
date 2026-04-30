@@ -1,5 +1,6 @@
-﻿import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import type { ButtonHTMLAttributes, ReactNode } from 'react';
 
+import { useI18n } from '../../i18n/I18nProvider';
 import { cn } from '../../utils/cn';
 
 type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
@@ -14,8 +15,8 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const variantClasses: Record<ButtonVariant, string> = {
-  primary: 'border-primary bg-primary text-white hover:border-highlight hover:bg-green-500',
-  secondary: 'border-border bg-card text-text-primary hover:border-border-hover hover:bg-card-hover',
+  primary: 'border-primary bg-primary text-slate-950 hover:border-highlight hover:bg-primary/85',
+  secondary: 'border-border bg-panel/70 text-text-primary hover:border-border-hover hover:bg-card-hover',
   ghost: 'border-transparent bg-transparent text-text-secondary hover:border-border hover:bg-card-hover hover:text-text-primary',
   danger: 'border-critical/40 bg-critical/10 text-critical hover:border-critical hover:bg-critical/15',
 };
@@ -53,12 +54,14 @@ export function Button({
   variant = 'primary',
   ...props
 }: ButtonProps) {
+  const { t } = useI18n();
+
   return (
     <button
       type={type}
       disabled={disabled || loading}
       className={cn(
-        'inline-flex items-center justify-center gap-2 rounded-xl border font-medium transition-all duration-150 disabled:cursor-not-allowed disabled:opacity-60',
+        'inline-flex items-center justify-center gap-2 rounded-md border font-medium transition-all duration-150 disabled:cursor-not-allowed disabled:opacity-60',
         variantClasses[variant],
         sizeClasses[size],
         className,
@@ -66,7 +69,7 @@ export function Button({
       {...props}
     >
       {loading ? <LoadingDots /> : leadingIcon}
-      <span>{children}</span>
+      <span>{typeof children === 'string' ? t(children) : children}</span>
       {!loading ? trailingIcon : null}
     </button>
   );

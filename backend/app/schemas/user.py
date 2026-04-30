@@ -2,16 +2,17 @@
 
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, EmailStr
+from pydantic import BaseModel, ConfigDict
 
 from app.models.user import UserRole
+from app.schemas.email import ProjectEmail
 
 
 class UserBase(BaseModel):
     """Shared user fields."""
 
     full_name: str
-    email: EmailStr
+    email: ProjectEmail
     role: UserRole
 
 
@@ -26,7 +27,7 @@ class UserUpdate(BaseModel):
     """Schema for partially updating users."""
 
     full_name: str | None = None
-    email: EmailStr | None = None
+    email: ProjectEmail | None = None
     password: str | None = None
     role: UserRole | None = None
     is_active: bool | None = None

@@ -8,7 +8,7 @@ from pydantic import BaseModel, ConfigDict
 class PredictionRead(BaseModel):
     """Schema for reading predictions."""
 
-    model_config = ConfigDict(from_attributes=True)
+    model_config = ConfigDict(from_attributes=True, protected_namespaces=())
 
     id: int
     sensor_id: int

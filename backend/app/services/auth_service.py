@@ -6,10 +6,12 @@ from typing import Any
 from fastapi import HTTPException, status
 from jose import JWTError, jwt
 from passlib.context import CryptContext
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
 from app.models.user import User
+from app.schemas.email import normalize_email_value
 from app.schemas.auth import TokenData
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
@@ -96,7 +98,8 @@ def decode_token(token: str) -> TokenData:
 def authenticate_user(db: Session, email: str, password: str) -> User:
     """Authenticate user credentials and return the user."""
 
-    user = db.query(User).filter(User.email == email).first()
+    normalized_email = normalize_email_value(email)
+    user = db.query(User).filter(func.lower(User.email) == normalized_email).first()
     if user is None or not verify_password(password, user.password_hash):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

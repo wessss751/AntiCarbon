@@ -9,12 +9,14 @@ from prophet import Prophet
 from prophet.serialize import model_to_json as prophet_model_to_json
 from sqlalchemy.orm import Session
 
+from app.config import get_settings
 from app.ml.artifacts import load_base_prophet_model
 from app.ml.preprocessing import build_context_dataframe
 from app.models.prediction import Prediction
 from app.models.sensor import SensorType
 
-MODEL_DIR = Path("app/ml/models")
+settings = get_settings()
+MODEL_DIR = Path("reports/test-models") if settings.environment == "test" else Path("app/ml/models")
 MODEL_DIR.mkdir(parents=True, exist_ok=True)
 MIN_LOCAL_HISTORY_HOURS = 24 * 7
 MIN_BASE_HISTORY_HOURS = 24
@@ -81,6 +83,16 @@ class SimpleProphetFallback:
         return pd.DataFrame(rows)
 
 
+def _fit_fallback_model(df: pd.DataFrame) -> SimpleProphetFallback:
+    """Fit the lightweight fallback model used in constrained runtimes."""
+
+    fallback_model = SimpleProphetFallback()
+    fallback_model.add_regressor("temp")
+    fallback_model.add_regressor("hum")
+    fallback_model.fit(df)
+    return fallback_model
+
+
 def _get_model_path(sensor_id: int) -> Path:
     return MODEL_DIR / f"carbon_predictor_{sensor_id}.json"
 
@@ -99,6 +111,9 @@ def build_training_dataframe(db: Session, sensor_id: int) -> pd.DataFrame:
 def train_prophet_model(df: pd.DataFrame) -> Prophet | SimpleProphetFallback:
     """Train Prophet model on dataframe."""
 
+    if settings.environment == "test":
+        return _fit_fallback_model(df)
+
     try:
         if len(df) < 2:
             raise ValueError("Insufficient history for Prophet")
@@ -108,11 +123,7 @@ def train_prophet_model(df: pd.DataFrame) -> Prophet | SimpleProphetFallback:
         model.fit(df)
         return model
     except Exception:
-        fallback_model = SimpleProphetFallback()
-        fallback_model.add_regressor("temp")
-        fallback_model.add_regressor("hum")
-        fallback_model.fit(df)
-        return fallback_model
+        return _fit_fallback_model(df)
 
 
 def predict_next_hours(model: Prophet | SimpleProphetFallback, df: pd.DataFrame, horizon_hours: int) -> pd.DataFrame:

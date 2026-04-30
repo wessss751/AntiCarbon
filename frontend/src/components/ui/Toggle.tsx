@@ -1,5 +1,6 @@
-﻿import type { ButtonHTMLAttributes } from 'react';
+import type { ButtonHTMLAttributes } from 'react';
 
+import { useI18n } from '../../i18n/I18nProvider';
 import { cn } from '../../utils/cn';
 
 interface ToggleProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onChange'> {
@@ -9,6 +10,8 @@ interface ToggleProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onC
 }
 
 export function Toggle({ checked, className, label, onCheckedChange, ...props }: ToggleProps) {
+  const { t } = useI18n();
+
   return (
     <button
       type="button"
@@ -31,7 +34,7 @@ export function Toggle({ checked, className, label, onCheckedChange, ...props }:
           )}
         />
       </span>
-      {label ? <span className="text-sm text-text-secondary">{label}</span> : null}
+      {label ? <span className="text-sm text-text-secondary">{t(label)}</span> : null}
     </button>
   );
 }

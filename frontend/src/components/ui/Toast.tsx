@@ -1,8 +1,9 @@
-﻿import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 
 import { AlertCircle, CheckCircle2, Info, TriangleAlert, X } from 'lucide-react';
 
+import { useI18n } from '../../i18n/I18nProvider';
 import { cn } from '../../utils/cn';
 import { Button } from './Button';
 
@@ -40,6 +41,7 @@ const toneIcons: Record<ToastTone, ReactNode> = {
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<ToastItem[]>([]);
+  const { t } = useI18n();
 
   const dismissToast = useCallback((id: string) => {
     setItems((current) => current.filter((item) => item.id !== id));
@@ -82,15 +84,15 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <div
             key={item.id}
             className={cn(
-              'pointer-events-auto rounded-2xl border px-4 py-3 shadow-[0_1px_3px_rgba(0,0,0,0.35)]',
+              'pointer-events-auto rounded-md border px-4 py-3 shadow-modal',
               toneClasses[item.tone],
             )}
           >
             <div className="flex items-start gap-3">
               <div className="mt-0.5">{toneIcons[item.tone]}</div>
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold text-text-primary">{item.title}</p>
-                {item.description ? <p className="mt-1 text-sm text-text-secondary">{item.description}</p> : null}
+                <p className="text-sm font-semibold text-text-primary">{t(item.title)}</p>
+                {item.description ? <p className="mt-1 text-sm text-text-secondary">{t(item.description)}</p> : null}
               </div>
               <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => dismissToast(item.id)}>
                 <X className="h-4 w-4" />

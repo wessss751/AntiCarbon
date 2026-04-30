@@ -2,13 +2,15 @@
 
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, EmailStr
+from pydantic import BaseModel, ConfigDict
+
+from app.schemas.email import ProjectEmail
 
 
 class LoginRequest(BaseModel):
     """Schema for login requests."""
 
-    email: EmailStr
+    email: ProjectEmail
     password: str
 
 

@@ -1,5 +1,6 @@
-﻿import type { HTMLAttributes, ReactNode } from 'react';
+import type { HTMLAttributes, ReactNode } from 'react';
 
+import { useI18n } from '../../i18n/I18nProvider';
 import { cn } from '../../utils/cn';
 
 interface CardProps extends HTMLAttributes<HTMLDivElement> {
@@ -21,10 +22,12 @@ export function Card({
   title,
   ...props
 }: CardProps) {
+  const { t } = useI18n();
+
   return (
     <section
       className={cn(
-        'rounded-2xl border border-border bg-card text-text-primary transition-all duration-150',
+        'rounded-md border border-border bg-card text-text-primary shadow-[var(--shadow-card)] transition-all duration-150',
         interactive && 'surface-hover',
         padded && 'p-5',
         className,
@@ -34,8 +37,8 @@ export function Card({
       {(eyebrow || title || action) && (
         <header className="mb-4 flex items-start justify-between gap-4">
           <div className="space-y-1">
-            {eyebrow ? <p className="label-muted">{eyebrow}</p> : null}
-            {title ? <h2 className="text-base font-semibold text-text-primary">{title}</h2> : null}
+            {eyebrow ? <p className="label-muted">{t(eyebrow)}</p> : null}
+            {title ? <h2 className="text-base font-semibold text-text-primary">{t(title)}</h2> : null}
           </div>
           {action ? <div className="shrink-0">{action}</div> : null}
         </header>

@@ -1,8 +1,9 @@
-﻿import { forwardRef } from 'react';
+import { forwardRef } from 'react';
 import type { ReactNode, SelectHTMLAttributes } from 'react';
 
 import { ChevronDown } from 'lucide-react';
 
+import { useI18n } from '../../i18n/I18nProvider';
 import { cn } from '../../utils/cn';
 
 export interface SelectOption {
@@ -24,12 +25,14 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
   { className, error, hint, label, options, placeholder, rightAddon, ...props },
   ref,
 ) {
+  const { t } = useI18n();
+
   return (
     <label className="block space-y-2">
-      {label ? <span className="text-sm font-medium text-text-primary">{label}</span> : null}
+      {label ? <span className="text-sm font-medium text-text-primary">{t(label)}</span> : null}
       <div
         className={cn(
-          'relative flex h-11 items-center rounded-xl border bg-page px-3 transition-colors duration-150',
+          'relative flex h-11 items-center rounded-md border bg-page px-3 transition-colors duration-150',
           error ? 'border-critical/60' : 'border-border focus-within:border-border-hover hover:border-border-hover',
         )}
       >
@@ -43,12 +46,12 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
         >
           {placeholder ? (
             <option value="" disabled>
-              {placeholder}
+              {t(placeholder)}
             </option>
           ) : null}
           {options.map((option) => (
             <option key={option.value} value={option.value} disabled={option.disabled}>
-              {option.label}
+              {t(option.label)}
             </option>
           ))}
         </select>
@@ -57,8 +60,8 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
           <ChevronDown className="h-4 w-4" />
         </span>
       </div>
-      {error ? <p className="text-xs text-critical">{error}</p> : null}
-      {!error && hint ? <p className="text-xs text-text-muted">{hint}</p> : null}
+      {error ? <p className="text-xs text-critical">{t(error)}</p> : null}
+      {!error && hint ? <p className="text-xs text-text-muted">{t(hint)}</p> : null}
     </label>
   );
 });

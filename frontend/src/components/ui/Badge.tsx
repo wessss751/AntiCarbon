@@ -1,5 +1,6 @@
-﻿import type { HTMLAttributes, ReactNode } from 'react';
+import type { HTMLAttributes, ReactNode } from 'react';
 
+import { useI18n } from '../../i18n/I18nProvider';
 import { cn } from '../../utils/cn';
 
 type BadgeTone = 'neutral' | 'success' | 'warning' | 'critical' | 'info';
@@ -27,6 +28,8 @@ const dotClasses: Record<BadgeTone, string> = {
 };
 
 export function Badge({ children, className, dot = false, icon, tone = 'neutral', ...props }: BadgeProps) {
+  const { t } = useI18n();
+
   return (
     <span
       className={cn(
@@ -37,7 +40,7 @@ export function Badge({ children, className, dot = false, icon, tone = 'neutral'
       {...props}
     >
       {dot ? <span className={cn('h-1.5 w-1.5 rounded-full', dotClasses[tone])} /> : icon}
-      <span>{children}</span>
+      <span>{typeof children === 'string' ? t(children) : children}</span>
     </span>
   );
 }

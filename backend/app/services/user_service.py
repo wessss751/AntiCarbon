@@ -1,9 +1,11 @@
 """User service module."""
 
 from fastapi import HTTPException, status
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.models.user import User
+from app.schemas.email import normalize_email_value
 from app.schemas.user import UserCreate, UserUpdate
 from app.services.auth_service import get_password_hash
 
@@ -12,6 +14,13 @@ def list_users(db: Session) -> list[User]:
     """List all users."""
 
     return db.query(User).order_by(User.id.asc()).all()
+
+
+def _get_user_by_email(db: Session, email: str) -> User | None:
+    """Return a user matching the normalized email address."""
+
+    normalized_email = normalize_email_value(email)
+    return db.query(User).filter(func.lower(User.email) == normalized_email).first()
 
 
 def get_user_or_404(db: Session, user_id: int) -> User:
@@ -26,13 +35,14 @@ def get_user_or_404(db: Session, user_id: int) -> User:
 def create_user(db: Session, payload: UserCreate) -> User:
     """Create a new user."""
 
-    existing = db.query(User).filter(User.email == payload.email).first()
+    normalized_email = normalize_email_value(payload.email)
+    existing = _get_user_by_email(db, normalized_email)
     if existing is not None:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Email already used")
 
     user = User(
         full_name=payload.full_name,
-        email=payload.email,
+        email=normalized_email,
         password_hash=get_password_hash(payload.password),
         role=payload.role,
         is_active=payload.is_active,
@@ -49,6 +59,15 @@ def update_user(db: Session, user_id: int, payload: UserUpdate) -> User:
     user = get_user_or_404(db, user_id)
     update_data = payload.model_dump(exclude_none=True)
     password = update_data.pop("password", None)
+    email = update_data.get("email")
+
+    if email is not None:
+        normalized_email = normalize_email_value(email)
+        existing = _get_user_by_email(db, normalized_email)
+        if existing is not None and existing.id != user.id:
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Email already used")
+        update_data["email"] = normalized_email
+
     for field, value in update_data.items():
         setattr(user, field, value)
     if password is not None:
