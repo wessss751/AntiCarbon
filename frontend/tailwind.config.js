@@ -4,22 +4,23 @@ const config = {
   theme: {
     extend: {
       colors: {
-        page: '#0a0a0a',
-        card: '#111111',
-        'card-hover': '#161616',
-        border: 'rgba(255,255,255,0.06)',
-        'border-hover': 'rgba(255,255,255,0.12)',
-        primary: '#16a34a',
-        highlight: '#4ade80',
-        'muted-accent': '#166534',
-        critical: '#ef4444',
-        warning: '#f97316',
-        info: '#3b82f6',
-        success: '#22c55e',
+        page: 'rgb(var(--color-page) / <alpha-value>)',
+        card: 'rgb(var(--color-card) / <alpha-value>)',
+        panel: 'rgb(var(--color-panel) / <alpha-value>)',
+        'card-hover': 'rgb(var(--color-card-hover) / <alpha-value>)',
+        border: 'rgb(var(--color-border) / <alpha-value>)',
+        'border-hover': 'rgb(var(--color-border-hover) / <alpha-value>)',
+        primary: 'rgb(var(--color-primary) / <alpha-value>)',
+        highlight: 'rgb(var(--color-highlight) / <alpha-value>)',
+        'muted-accent': 'rgb(var(--color-muted-accent) / <alpha-value>)',
+        critical: 'rgb(var(--color-critical) / <alpha-value>)',
+        warning: 'rgb(var(--color-warning) / <alpha-value>)',
+        info: 'rgb(var(--color-info) / <alpha-value>)',
+        success: 'rgb(var(--color-success) / <alpha-value>)',
         text: {
-          primary: '#f9fafb',
-          secondary: '#9ca3af',
-          muted: '#4b5563',
+          primary: 'rgb(var(--color-text-primary) / <alpha-value>)',
+          secondary: 'rgb(var(--color-text-secondary) / <alpha-value>)',
+          muted: 'rgb(var(--color-text-muted) / <alpha-value>)',
         },
       },
       fontFamily: {
@@ -27,7 +28,7 @@ const config = {
         data: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       boxShadow: {
-        modal: '0 1px 3px rgba(0, 0, 0, 0.32)',
+        modal: '0 28px 80px rgba(1, 6, 10, 0.34)',
       },
       keyframes: {
         'pulse-live': {
@@ -45,6 +46,10 @@ const config = {
       },
       transitionDuration: {
         150: '150ms',
+      },
+      backgroundImage: {
+        'system-grid':
+          'linear-gradient(to right, rgb(var(--color-border) / 0.18) 1px, transparent 1px), linear-gradient(to bottom, rgb(var(--color-border) / 0.18) 1px, transparent 1px)',
       },
     },
   },

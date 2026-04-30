@@ -3,7 +3,6 @@
 from datetime import UTC, datetime
 import json
 import logging
-import threading
 
 import paho.mqtt.client as mqtt
 
@@ -42,8 +41,23 @@ def _parse_topic(topic: str) -> str | None:
 def on_connect(client: mqtt.Client, userdata, flags, reason_code, properties=None) -> None:
     """MQTT connect callback."""
 
-    _ = userdata, flags, reason_code, properties
+    _ = userdata, flags, properties
+    if getattr(reason_code, "is_failure", False):
+        logger.error("MQTT connection failed with reason code %s", reason_code)
+        return
+
+    logger.info("MQTT connected to %s:%s", settings.mqtt_broker, settings.mqtt_port)
     client.subscribe(settings.mqtt_topic)
+
+
+def on_disconnect(client: mqtt.Client, userdata, flags, reason_code, properties=None) -> None:
+    """MQTT disconnect callback."""
+
+    _ = client, userdata, flags, properties
+    if reason_code:
+        logger.warning("MQTT disconnected unexpectedly with reason code %s", reason_code)
+    else:
+        logger.info("MQTT disconnected cleanly")
 
 
 def on_message(client: mqtt.Client, userdata, msg: mqtt.MQTTMessage) -> None:
@@ -58,9 +72,11 @@ def on_message(client: mqtt.Client, userdata, msg: mqtt.MQTTMessage) -> None:
         raw_payload = json.loads(msg.payload.decode("utf-8"))
         payload = MQTTMeasurementPayload.model_validate(raw_payload)
     except (json.JSONDecodeError, ValueError):
+        logger.warning("MQTT payload rejected on topic %s", msg.topic)
         return
 
     if payload.mac != topic_mac:
+        logger.warning("MQTT payload MAC mismatch on topic %s", msg.topic)
         return
 
     db = SessionLocal()
@@ -71,6 +87,7 @@ def on_message(client: mqtt.Client, userdata, msg: mqtt.MQTTMessage) -> None:
         with db.begin():
             device = db.query(IoTDevice).filter(IoTDevice.mac_address == payload.mac).first()
             if device is None:
+                logger.warning("MQTT payload ignored for unknown device %s", payload.mac)
                 return
 
             device.last_seen = measured_at
@@ -131,13 +148,13 @@ def on_message(client: mqtt.Client, userdata, msg: mqtt.MQTTMessage) -> None:
 
 
 def start_mqtt_client() -> mqtt.Client:
-    """Create, connect, and run MQTT client loop in a background thread."""
+    """Create, connect, and run MQTT client loop without blocking API startup."""
 
     client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
     client.on_connect = on_connect
+    client.on_disconnect = on_disconnect
     client.on_message = on_message
-    client.connect(settings.mqtt_broker, settings.mqtt_port, keepalive=60)
-
-    thread = threading.Thread(target=client.loop_forever, daemon=True)
-    thread.start()
+    client.reconnect_delay_set(min_delay=1, max_delay=30)
+    client.connect_async(settings.mqtt_broker, settings.mqtt_port, keepalive=60)
+    client.loop_start()
     return client

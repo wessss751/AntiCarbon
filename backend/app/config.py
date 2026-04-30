@@ -32,15 +32,31 @@ class Settings(BaseSettings):
         alias="REFRESH_TOKEN_EXPIRE_DAYS",
     )
 
+    mqtt_enabled: bool = Field(default=True, alias="MQTT_ENABLED")
     mqtt_broker: str = Field(default="localhost", alias="MQTT_BROKER")
     mqtt_port: int = Field(default=1883, alias="MQTT_PORT")
     mqtt_topic: str = Field(default="anticarbon/devices/#", alias="MQTT_TOPIC")
+
+    cors_origins: str = Field(
+        default="http://localhost:5173,http://127.0.0.1:5173",
+        alias="CORS_ORIGINS",
+    )
+    cors_origin_regex: str | None = Field(
+        default=r"https?://(localhost|127\.0\.0\.1)(:\d+)?",
+        alias="CORS_ORIGIN_REGEX",
+    )
 
     smtp_host: str = Field(default="smtp.gmail.com", alias="SMTP_HOST")
     smtp_port: int = Field(default=587, alias="SMTP_PORT")
     smtp_user: str = Field(default="your@email.com", alias="SMTP_USER")
     smtp_password: str = Field(default="your-app-password", alias="SMTP_PASSWORD")
     smtp_from: str = Field(default="anticarbon@yourdomain.com", alias="SMTP_FROM")
+
+    @property
+    def cors_origin_list(self) -> list[str]:
+        """Return configured CORS origins as a normalized list."""
+
+        return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
 
 
 @lru_cache

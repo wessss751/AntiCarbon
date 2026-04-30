@@ -1,13 +1,12 @@
 """Alert service module."""
 
-from datetime import datetime
-
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.models.alert import Alert, AlertStatus
 from app.models.alert_threshold import AlertSeverity, AlertThreshold
 from app.models.measurement import Measurement
+from app.ml.preprocessing import utc_now_naive
 from app.models.notification import Notification, NotificationChannel
 from app.models.sensor import Sensor, SensorType
 from app.models.user import User, UserRole
@@ -117,7 +116,7 @@ def resolve_alert(db: Session, alert_id: int, current_user: User) -> Alert:
 
     alert = get_alert_for_user(db, alert_id, current_user)
     alert.status = AlertStatus.resolved
-    alert.resolved_at = datetime.utcnow()
+    alert.resolved_at = utc_now_naive()
     db.commit()
     db.refresh(alert)
     return alert

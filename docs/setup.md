@@ -24,6 +24,7 @@ From `frontend/`:
 
 ```powershell
 npm install
+copy .env.example .env
 npm run dev
 ```
 
@@ -32,3 +33,8 @@ npm run dev
 - API: `http://localhost:8000`
 - API docs: `http://localhost:8000/docs`
 - Frontend: `http://localhost:5173`
+
+## Frontend Environment
+
+- `VITE_API_URL`: REST API base URL. Defaults to the current origin in development.
+- `VITE_WS_URL`: Optional WebSocket base URL. If omitted, the frontend derives it from `VITE_API_URL` or the active browser origin.

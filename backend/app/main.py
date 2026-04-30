@@ -2,6 +2,7 @@
 
 import asyncio
 from contextlib import asynccontextmanager
+import logging
 
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
@@ -14,6 +15,7 @@ from app.routers import alerts, auth, devices, measurements, predictions, report
 from app.websocket.manager import manager
 
 settings = get_settings()
+logger = logging.getLogger(__name__)
 mqtt_client = None
 
 
@@ -25,12 +27,21 @@ async def lifespan(_: FastAPI):
     Base.metadata.create_all(bind=engine)
     manager.bind_loop(asyncio.get_running_loop())
     if settings.environment != "test":
-        start_scheduler()
-        mqtt_client = start_mqtt_client()
+        try:
+            start_scheduler()
+        except Exception:
+            logger.exception("Scheduler startup failed")
+
+        if settings.mqtt_enabled:
+            try:
+                mqtt_client = start_mqtt_client()
+            except Exception:
+                logger.exception("MQTT client startup failed")
     yield
     if settings.environment != "test":
         if mqtt_client is not None:
             mqtt_client.disconnect()
+            mqtt_client.loop_stop()
         stop_scheduler()
 
 
@@ -38,7 +49,8 @@ app = FastAPI(title=settings.app_name, version="1.0.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origin_regex=r"https?://(localhost|127\.0\.0\.1)(:\d+)?",
+    allow_origins=settings.cors_origin_list,
+    allow_origin_regex=settings.cors_origin_regex,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -59,7 +71,11 @@ app.include_router(reports.router)
 async def healthcheck() -> dict:
     """Simple health endpoint."""
 
-    return {"status": "ok"}
+    return {
+        "status": "ok",
+        "environment": settings.environment,
+        "mqtt_enabled": settings.mqtt_enabled,
+    }
 
 
 @app.websocket("/ws/live/{device_id}")
@@ -71,4 +87,6 @@ async def websocket_endpoint(websocket: WebSocket, device_id: str) -> None:
         while True:
             await websocket.receive_text()
     except WebSocketDisconnect:
+        pass
+    finally:
         await manager.disconnect(websocket, device_id)

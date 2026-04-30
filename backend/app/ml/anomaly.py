@@ -8,11 +8,13 @@ import numpy as np
 from sklearn.ensemble import IsolationForest
 from sqlalchemy.orm import Session
 
+from app.config import get_settings
 from app.ml.artifacts import load_metadata
 from app.ml.preprocessing import build_context_dataframe, utc_now_naive
 from app.models.measurement import Measurement
 
-MODEL_DIR = Path("app/ml/models")
+settings = get_settings()
+MODEL_DIR = Path("reports/test-models") if settings.environment == "test" else Path("app/ml/models")
 MODEL_DIR.mkdir(parents=True, exist_ok=True)
 MIN_LOCAL_ANOMALY_SAMPLES = 100
 

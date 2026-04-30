@@ -1,4 +1,4 @@
-﻿import { Suspense, lazy, useMemo, useState } from 'react';
+import { Suspense, lazy, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 
 import { useQuery } from '@tanstack/react-query';
@@ -23,6 +23,7 @@ import { Skeleton } from './components/ui/Skeleton';
 import { useAuth } from './hooks/useAuth';
 import { useSiteContext } from './hooks/useSiteContext';
 import { useWebSocket } from './hooks/useWebSocket';
+import { useI18n } from './i18n/I18nProvider';
 import type { UserRole } from './types';
 import { cn } from './utils/cn';
 
@@ -95,9 +96,10 @@ function GuestRoute() {
 }
 
 function MainLayout() {
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(() => typeof window !== 'undefined' && window.innerWidth < 1280);
   const { canAccessRole, logoutMutation, user } = useAuth();
   const { selectedSiteId, setSelectedSite, sites } = useSiteContext();
+  const { t } = useI18n();
 
   const devicesQuery = useQuery({
     queryKey: ['layout', 'devices', selectedSiteId],
@@ -137,7 +139,7 @@ function MainLayout() {
   return (
     <div className="min-h-screen bg-page text-text-primary">
       <Sidebar collapsed={collapsed} items={navItems} onToggle={() => setCollapsed((value) => !value)} onLogout={() => logoutMutation.mutate()} user={user} />
-      <div className={cn('min-h-screen transition-all duration-200', collapsed ? 'pl-14' : 'pl-60')}>
+      <div className={cn('min-h-screen transition-all duration-200', collapsed ? 'pl-16' : 'pl-72')}>
         <TopBar
           sites={sites}
           selectedSiteId={selectedSiteId}
@@ -145,7 +147,7 @@ function MainLayout() {
           liveConnected={liveSocket.status === 'connected'}
           unreadCount={unreadCount}
         />
-        <main className="p-4 md:p-8">
+        <main className="surface-grid min-h-[calc(100vh-80px)] p-4 md:p-8">
           <Outlet />
         </main>
       </div>
@@ -154,10 +156,12 @@ function MainLayout() {
 }
 
 function NotFound() {
+  const { t } = useI18n();
+
   return (
     <div className="flex min-h-screen items-center justify-center bg-page p-6">
       <div className="w-full max-w-lg">
-        <EmptyState title="Route not found" description="The page you requested does not exist in the AntiCarbon workspace." />
+        <EmptyState title={t('Route not found')} description={t('The page you requested does not exist in the AntiCarbon workspace.')} />
       </div>
     </div>
   );
@@ -198,4 +202,3 @@ export default function App() {
     </Routes>
   );
 }
-

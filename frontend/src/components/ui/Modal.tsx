@@ -1,9 +1,10 @@
-﻿import { useEffect } from 'react';
+import { useEffect } from 'react';
 import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 
 import { X } from 'lucide-react';
 
+import { useI18n } from '../../i18n/I18nProvider';
 import { cn } from '../../utils/cn';
 import { Button } from './Button';
 
@@ -35,6 +36,8 @@ export function Modal({
   size = 'md',
   title,
 }: ModalProps) {
+  const { t } = useI18n();
+
   useEffect(() => {
     if (!open) {
       return undefined;
@@ -61,7 +64,7 @@ export function Modal({
 
   return createPortal(
     <div className="fixed inset-0 z-50 flex bg-black/70 backdrop-blur-sm">
-      <button className="absolute inset-0 cursor-default" aria-label="Close modal" onClick={onClose} />
+      <button className="absolute inset-0 cursor-default" aria-label={t('Close modal')} onClick={onClose} />
       <div
         className={cn(
           'relative z-10 flex w-full p-4 md:p-6',
@@ -70,17 +73,17 @@ export function Modal({
       >
         <div
           className={cn(
-            'flex w-full flex-col overflow-hidden rounded-3xl border border-border bg-card text-text-primary shadow-[0_1px_3px_rgba(0,0,0,0.45)]',
+            'flex w-full flex-col overflow-hidden rounded-md border border-border bg-card text-text-primary shadow-modal',
             position === 'center' ? sizeClasses[size] : 'ml-auto h-full max-w-2xl',
           )}
         >
           <header className="flex items-start justify-between gap-4 border-b border-border px-5 py-4">
             <div className="space-y-1">
-              <p className="label-muted">Panel</p>
-              <h2 className="text-lg font-semibold text-text-primary">{title}</h2>
-              {description ? <p className="text-sm text-text-secondary">{description}</p> : null}
+              <p className="label-muted">{t('Panel')}</p>
+              <h2 className="text-lg font-semibold text-text-primary">{t(title)}</h2>
+              {description ? <p className="text-sm text-text-secondary">{t(description)}</p> : null}
             </div>
-            <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close modal">
+            <Button variant="ghost" size="icon" onClick={onClose} aria-label={t('Close modal')}>
               <X className="h-4 w-4" />
             </Button>
           </header>

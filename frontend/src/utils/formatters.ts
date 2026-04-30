@@ -1,4 +1,5 @@
-﻿import { format, formatDistanceToNowStrict, isValid, parseISO } from 'date-fns';
+import { format, formatDistanceToNowStrict, isValid, parseISO } from 'date-fns';
+import { enUS, fr } from 'date-fns/locale';
 
 import type { ApiDate, ApiDateTime, SensorType } from '../types';
 import { SENSOR_UNITS } from './constants';
@@ -14,6 +15,22 @@ function toDate(value?: ApiDate | ApiDateTime | Date | null): Date | null {
 
   const parsed = parseISO(value);
   return isValid(parsed) ? parsed : null;
+}
+
+function getLocaleTag(): string {
+  if (typeof document === 'undefined') {
+    return 'en-US';
+  }
+
+  return document.documentElement.lang === 'fr' ? 'fr-FR' : 'en-US';
+}
+
+function getDateFnsLocale() {
+  if (typeof document === 'undefined') {
+    return enUS;
+  }
+
+  return document.documentElement.lang === 'fr' ? fr : enUS;
 }
 
 export function getInitials(value?: string | null): string {
@@ -35,7 +52,7 @@ export function formatPPM(value?: number | null): string {
     return '--';
   }
 
-  return new Intl.NumberFormat('en-US', {
+  return new Intl.NumberFormat(getLocaleTag(), {
     maximumFractionDigits: value >= 1000 ? 0 : 1,
     minimumFractionDigits: value < 1000 && value % 1 !== 0 ? 1 : 0,
   }).format(value);
@@ -46,7 +63,7 @@ export function formatNumber(value?: number | null, fractionDigits = 1): string 
     return '--';
   }
 
-  return new Intl.NumberFormat('en-US', {
+  return new Intl.NumberFormat(getLocaleTag(), {
     maximumFractionDigits: fractionDigits,
     minimumFractionDigits: value % 1 === 0 ? 0 : Math.min(fractionDigits, 1),
   }).format(value);
@@ -84,7 +101,10 @@ export function formatTimeAgo(value?: ApiDateTime | Date | null): string {
     return '--';
   }
 
-  return `${formatDistanceToNowStrict(date, { addSuffix: false })} ago`;
+  const distance = formatDistanceToNowStrict(date, { addSuffix: false, locale: getDateFnsLocale() });
+  return typeof document !== 'undefined' && document.documentElement.lang === 'fr'
+    ? `il y a ${distance}`
+    : `${distance} ago`;
 }
 
 export function formatDate(
@@ -96,7 +116,7 @@ export function formatDate(
     return '--';
   }
 
-  return format(date, pattern);
+  return format(date, pattern, { locale: getDateFnsLocale() });
 }
 
 export function formatShortDate(value?: ApiDate | ApiDateTime | Date | null): string {
@@ -112,7 +132,7 @@ export function formatPercent(value?: number | null, fractionDigits = 0): string
     return '--';
   }
 
-  return `${new Intl.NumberFormat('en-US', {
+  return `${new Intl.NumberFormat(getLocaleTag(), {
     maximumFractionDigits: fractionDigits,
     minimumFractionDigits: fractionDigits,
   }).format(value)}%`;
